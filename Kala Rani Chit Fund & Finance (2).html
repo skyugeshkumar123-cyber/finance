@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title> SK Chit Fund &amp; Finance</title>
+<meta name="claude:search" content="Chit fund and loan finance management app for a small lender. Track weekly chit payments, customer loans with individual interest rates, income and expenses, reports, calculators and JSON backups. Navy and royal blue dashboard with charts.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0b1f4d;--royal:#2455d6;--light:#e8f0fe;--bg:#f3f6fc;--card:#fff;--text:#14213d;--mut:#64748b;--green:#16a34a;--red:#dc2626;--orange:#f97316;--bd:#e2e8f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1228;--card:#121c3a;--text:#e6ecff;--mut:#94a3c4;--bd:#25335c;--light:#1a2a55}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+.app{display:flex;min-height:100vh}.side{width:220px;background:var(--navy);color:#fff;padding:18px 12px;flex-shrink:0}
+.side h1{font-size:17px;margin:0 8px 18px;line-height:1.25}.side small{display:block;color:#9db4ee;font-weight:400;font-size:12px}
+.nav{display:flex;flex-direction:column;gap:4px}.nav button{background:none;border:0;color:#cbd8f7;text-align:left;padding:10px 12px;border-radius:10px;font-size:15px;cursor:pointer;transition:background .2s}
+.nav button:hover{background:#17306e}.nav button.on{background:var(--royal);color:#fff}
+.main{flex:1;padding:20px;min-width:0;max-width:1200px}
+h2{margin:0 0 14px;font-size:22px}h3{margin:0 0 10px;font-size:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-bottom:16px}
+.card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(11,31,77,.08);border:1px solid var(--bd)}
+.stat b{display:block;font-size:22px;margin-top:4px}.stat span{color:var(--mut);font-size:13px}
+.g{color:var(--green)}.r{color:var(--red)}.o{color:var(--orange)}.b{color:var(--royal)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button.btn{background:var(--royal);color:#fff;border:0;padding:8px 14px;border-radius:9px;cursor:pointer;font-size:14px}
+button.btn.alt{background:var(--light);color:var(--royal)}button.btn.del{background:#fee2e2;color:var(--red)}button.btn.sm{padding:4px 9px;font-size:13px}
+input,select,textarea{padding:8px 10px;border:1px solid var(--bd);border-radius:9px;font-size:14px;background:var(--card);color:var(--text);width:100%;font-family:inherit}
+.row input,.row select{width:auto;min-width:130px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--light);text-align:left;padding:8px 10px;white-space:nowrap}td{padding:8px 10px;border-bottom:1px solid var(--bd)}
+.tag{padding:2px 9px;border-radius:20px;font-size:12px;color:#fff;white-space:nowrap}.tag.paid{background:var(--green)}.tag.partial,.tag.pending{background:var(--orange)}.tag.none{background:#94a3b8}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.wk{border:2px solid var(--bd);border-radius:10px;padding:6px;text-align:center;cursor:pointer;background:var(--card);color:var(--text);font-size:12px}
+.wk b{display:block;font-size:14px}.wk.paid{border-color:var(--green);background:#dcfce7;color:#14532d}.wk.partial{border-color:var(--orange);background:#ffedd5;color:#7c2d12}
+.ov{position:fixed;inset:0;background:rgba(11,31,77,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+.md{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:460px;max-height:90vh;overflow:auto;animation:pop .18s ease-out}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.fl{display:block;margin-bottom:10px;font-size:13px;color:var(--mut)}.fl input,.fl select,.fl textarea{margin-top:3px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;z-index:60}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chips button{border:1px solid var(--bd);background:var(--card);color:var(--text);padding:6px 12px;border-radius:20px;cursor:pointer}.chips button.on{background:var(--royal);color:#fff;border-color:var(--royal)}
+.mut{color:var(--mut);font-size:13px}.empty{padding:26px;text-align:center;color:var(--mut)}
+@media(max-width:800px){.app{flex-direction:column}.side{width:100%;padding:10px}.side h1{margin-bottom:8px}.nav{flex-direction:row;overflow-x:auto}.nav button{white-space:nowrap}.main{padding:12px}}
+@media print{.side,button,.noprint{display:none!important}.card{box-shadow:none}}
+</style></head><body><div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo,useEffect,useRef,createContext,useContext}=React;
+const KEY='kalaRaniCF_v1';
+const EMPTY={customers:[],chits:[],members:[],cpay:[],loans:[],lpay:[],tx:[],cats:['Chit Fund Collection','Finance Collection','Loan Given','Interest Received','Business Expenses','Other Income','Other Expenses']};
+const AUTO=['Chit Fund Collection','Finance Collection','Loan Given'];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const inr=v=>'₹'+n(v).toLocaleString('en-IN',{maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const ago=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+const addDays=(d,k)=>{const x=new Date(d);x.setDate(x.getDate()+k);return x.toISOString().slice(0,10)};
+const load=()=>{try{const s=localStorage.getItem(KEY);if(s)return {...EMPTY,...JSON.parse(s)}}catch(e){}return EMPTY};
+const C=createContext();const useC=()=>useContext(C);
+
+function loanCalc(l,lpay){const P=n(l.amount),mi=P*n(l.rate)/100,ti=mi*n(l.months),ch=n(l.charges),total=P+ti+ch;
+ const rec=lpay.filter(p=>p.loanId===l.id).reduce((s,p)=>s+n(p.amount),0);
+ const per=l.freq==='Daily'?n(l.months)*30:l.freq==='Weekly'?Math.ceil(n(l.months)*52/12):n(l.months)||1;
+ return{P,mi,ti,ch,total,rec,remI:Math.max(0,ti-rec),remP:Math.max(0,P-Math.max(0,rec-ti)),out:Math.max(0,total-rec),inst:total/per,intEarned:Math.min(rec,ti)}}
+function chitCalc(c,members,cpay){const ms=members.filter(m=>m.chitId===c.id),ids=ms.map(m=>m.id);
+ const paid=cpay.filter(p=>ids.includes(p.memberId)).reduce((s,p)=>s+n(p.amount),0);
+ const exp=n(c.weeks)*n(c.amount)*ms.length;
+ const el=c.start?Math.min(n(c.weeks),Math.max(0,Math.floor((Date.now()-new Date(c.start))/6048e5)+1)):0;
+ return{ms,paid,exp,pending:Math.max(0,exp-paid),pl:paid-el*n(c.amount)*ms.length}}
+function events(db){const e=[];
+ db.cpay.forEach(p=>{const m=db.members.find(x=>x.id===p.memberId);if(!m)return;const c=db.chits.find(x=>x.id===m.chitId)||{};e.push({id:p.id,date:p.date,kind:'in',amt:n(p.amount),cat:'Chit Fund Collection',cust:m.custId,grp:c.name,desc:'Week '+p.week+(p.note?' - '+p.note:''),src:'Chit'})});
+ db.lpay.forEach(p=>{const l=db.loans.find(x=>x.id===p.loanId);if(!l)return;e.push({id:p.id,date:p.date,kind:'in',amt:n(p.amount),cat:'Finance Collection',cust:l.custId,grp:l.loanId,desc:(p.type||'Payment')+(p.note?' - '+p.note:''),src:'Finance'})});
+ db.loans.forEach(l=>e.push({id:l.id,date:l.date,kind:'out',amt:n(l.amount),cat:'Loan Given',cust:l.custId,grp:l.loanId,desc:'Loan issued',src:'Finance'}));
+ db.tx.forEach(t=>e.push({id:t.id,date:t.date,kind:t.type==='income'?'in':'out',amt:n(t.amount),cat:t.cat,desc:t.desc||'',method:t.method,src:'Manual',counted:!AUTO.includes(t.cat)}));
+ return e.sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+function totals(db){const ev=events(db);const cs=db.chits.map(c=>chitCalc(c,db.members,db.cpay)),ls=db.loans.map(l=>loanCalc(l,db.lpay));
+ const chit=db.cpay.reduce((s,p)=>s+n(p.amount),0),given=db.loans.reduce((s,l)=>s+n(l.amount),0),fin=db.lpay.filter(p=>db.loans.some(l=>l.id===p.loanId)).reduce((s,p)=>s+n(p.amount),0);
+ const mIn=ev.filter(e=>e.src==='Manual'&&e.counted&&e.kind==='in').reduce((s,e)=>s+e.amt,0),mOut=ev.filter(e=>e.src==='Manual'&&e.counted&&e.kind==='out').reduce((s,e)=>s+e.amt,0);
+ const received=chit+fin+mIn,net=ls.reduce((s,l)=>s+l.intEarned,0)+mIn-mOut;
+ return{ev,chit,given,received,pending:cs.reduce((s,c)=>s+c.pending,0)+ls.reduce((s,l)=>s+l.out,0),exp:mOut,net,profit:Math.max(net,0),loss:Math.max(-net,0),cash:received-given-mOut}}
+const csv=rows=>rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+
+function Modal({children,onClose}){return <div className="ov" onClick={onClose}><div className="md" onClick={e=>e.stopPropagation()}>{children}</div></div>}
+function FormModal({title,fields,init,onSave,onClose}){const[v,setV]=useState(init);const{msg}=useC();
+ const go=()=>{const err=onSave(v);if(err)msg(err);else onClose()};
+ return <Modal onClose={onClose}><h3>{title}</h3>{fields.map(f=><label className="fl" key={f.k}>{f.l}
+  {f.opts?<select value={v[f.k]??''} onChange={e=>setV({...v,[f.k]:e.target.value})}><option value="">Select...</option>{f.opts.map(o=><option key={o.v} value={o.v}>{o.l}</option>)}</select>
+  :f.t==='textarea'?<textarea rows="2" value={v[f.k]??''} onChange={e=>setV({...v,[f.k]:e.target.value})}/>
+  :<input type={f.t||'text'} step="any" value={v[f.k]??''} onChange={e=>setV({...v,[f.k]:e.target.value})}/>}</label>)}
+  <div className="row"><button className="btn" onClick={go}>Save</button><button className="btn alt" onClick={onClose}>Cancel</button></div></Modal>}
+function T({cols,rows,empty}){return rows.length?<div className="tw"><table><thead><tr>{cols.map((c,i)=><th key={i}>{c}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody></table></div>:<div className="empty">{empty||'Nothing here yet.'}</div>}
+function Stat({l,v,cls}){return <div className="card stat"><span>{l}</span><b className={cls}>{v}</b></div>}
+function Acts({onEdit,onDel}){return <span className="row" style={{margin:0,flexWrap:'nowrap'}}><button className="btn sm alt" onClick={onEdit}>Edit</button><button className="btn sm del" onClick={onDel}>Delete</button></span>}
+function Graph({type,data,options}){const r=useRef();useEffect(()=>{const c=new window.Chart(r.current,{type,data,options:{responsive:true,maintainAspectRatio:false,...options}});return()=>c.destroy()},[JSON.stringify(data),type]);return <div style={{height:240}}><canvas ref={r}/></div>}
+
+function Dashboard(){const{db}=useC();const t=useMemo(()=>totals(db),[db]);const td=today();
+ const per=(from)=>{const e=t.ev.filter(x=>x.date>=from&&x.date<=td&&(x.src!=='Manual'||x.counted));return[e.filter(x=>x.kind==='in').reduce((s,x)=>s+x.amt,0),e.filter(x=>x.kind==='out').reduce((s,x)=>s+x.amt,0)]};
+ const months=[...Array(6)].map((_,i)=>{const d=new Date();d.setMonth(d.getMonth()-5+i,1);return d.toISOString().slice(0,7)});
+ const mv=k=>months.map(m=>t.ev.filter(x=>(x.date||'').slice(0,7)===m&&x.kind===k&&(x.src!=='Manual'||x.counted)).reduce((s,x)=>s+x.amt,0));
+ return <div><h2>Dashboard</h2>
+ <div className="grid"><Stat l="Chit Fund Collection" v={inr(t.chit)} cls="b"/><Stat l="Finance Given" v={inr(t.given)}/><Stat l="Amount Received" v={inr(t.received)} cls="g"/><Stat l="Pending Amount" v={inr(t.pending)} cls="o"/><Stat l="Expenses" v={inr(t.exp)} cls="r"/><Stat l="Profit" v={inr(t.profit)} cls="g"/><Stat l="Loss" v={inr(t.loss)} cls="r"/><Stat l="Cash Balance" v={inr(t.cash)} cls={t.cash<0?'r':'b'}/></div>
+ <div className="grid">{[['Today',td],['Last 7 days',ago(6)],['This month',td.slice(0,7)+'-01'],['This year',td.slice(0,4)+'-01-01']].map(([l,f])=>{const[i,o]=per(f);return <div className="card" key={l}><span className="mut">{l}</span><div className="g">In: <b>{inr(i)}</b></div><div className="r">Out: <b>{inr(o)}</b></div></div>})}</div>
+ <div className="grid" style={{gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))'}}>
+ <div className="card"><h3>Income and expense by month</h3><Graph type="bar" data={{labels:months,datasets:[{label:'Money in',data:mv('in'),backgroundColor:'#2455d6'},{label:'Money out',data:mv('out'),backgroundColor:'#f97316'}]}}/></div>
+ <div className="card"><h3>Where money stands</h3><Graph type="doughnut" data={{labels:['Received','Pending','Expenses'],datasets:[{data:[t.received,t.pending,t.exp],backgroundColor:['#16a34a','#f97316','#dc2626']}]}}/></div></div>
+ <div className="card"><h3>Recent transactions</h3><T cols={['Date','Type','Category','Details','Amount']} rows={t.ev.slice(0,8).map(e=>[e.date,e.src,e.cat,e.desc,<b className={e.kind==='in'?'g':'r'}>{e.kind==='in'?'+':'-'}{inr(e.amt)}</b>])} empty="No transactions yet. Add a customer to begin."/></div></div>}
+
+function Customers(){const{db,upsert,remove,ask,form}=useC();const[q,setQ]=useState('');const[sel,setSel]=useState(null);
+ const F=[{k:'name',l:'Customer name'},{k:'phone',l:'Phone number',t:'tel'},{k:'address',l:'Address',t:'textarea'}];
+ const edit=c=>form(c?'Edit customer':'Add customer',F,c||{},v=>{if(!(v.name||'').trim())return'Enter a name';if(v.phone&&db.customers.some(x=>x.id!==v.id&&x.phone===v.phone))return'This phone number already exists';upsert('customers',{...v,id:v.id||uid()})});
+ const list=db.customers.filter(c=>(c.name+' '+(c.phone||'')).toLowerCase().includes(q.toLowerCase()));
+ const c=db.customers.find(x=>x.id===sel);
+ if(c){const ms=db.members.filter(m=>m.custId===c.id),ls=db.loans.filter(l=>l.custId===c.id);const ev=events(db).filter(e=>e.cust===c.id);
+  const outst=ls.reduce((s,l)=>s+loanCalc(l,db.lpay).out,0);
+  return <div><button className="btn alt" onClick={()=>setSel(null)}>Back</button><h2 style={{marginTop:12}}>{c.name}</h2><p className="mut">{c.phone} {c.address}</p>
+  <div className="grid"><Stat l="Chit schemes joined" v={ms.length}/><Stat l="Loans taken" v={ls.length}/><Stat l="Loan outstanding" v={inr(outst)} cls="o"/></div>
+  <div className="card" style={{marginBottom:12}}><h3>Chit fund history</h3><T cols={['Scheme','Paid','Pending']} rows={ms.map(m=>{const ch=db.chits.find(x=>x.id===m.chitId);if(!ch)return['-','-','-'];const p=db.cpay.filter(x=>x.memberId===m.id).reduce((s,x)=>s+n(x.amount),0);return[ch.name,inr(p),inr(Math.max(0,n(ch.weeks)*n(ch.amount)-p))]})}/></div>
+  <div className="card" style={{marginBottom:12}}><h3>Finance history</h3><T cols={['Loan','Date','Amount','Rate %','Received','Outstanding']} rows={ls.map(l=>{const k=loanCalc(l,db.lpay);return[l.loanId,l.date,inr(l.amount),l.rate,inr(k.rec),inr(k.out)]})}/></div>
+  <div className="card"><h3>Payment history</h3><T cols={['Date','Type','Details','Amount']} rows={ev.map(e=>[e.date,e.cat,e.desc,<b className={e.kind==='in'?'g':'r'}>{inr(e.amt)}</b>])}/></div></div>}
+ return <div><h2>Customers</h2><div className="row"><input placeholder="Search name or phone" value={q} onChange={e=>setQ(e.target.value)}/><button className="btn" onClick={()=>edit()}>Add customer</button></div>
+ <div className="card"><T cols={['Name','Phone','Address','']} empty="No customers yet. Tap Add customer." rows={list.map(c=>[<a href="#" onClick={e=>{e.preventDefault();setSel(c.id)}}><b>{c.name}</b></a>,c.phone,c.address,<Acts onEdit={()=>edit(c)} onDel={()=>ask('Delete '+c.name+' and all their chit and loan records?',()=>remove('customers',c.id))}/>])}/></div></div>}
+
+const chitFields=[{k:'name',l:'Scheme name'},{k:'weeks',l:'Total weeks',t:'number'},{k:'amount',l:'Weekly collection amount',t:'number'},{k:'start',l:'Start date',t:'date'},{k:'end',l:'End date (blank = automatic)',t:'date'}];
+function Chits(){const{db,upsert,remove,ask,form}=useC();const[sel,setSel]=useState(null);
+ const edit=c=>form(c?'Edit scheme':'New chit scheme',chitFields,c||{start:today()},v=>{if(!(v.name||'').trim())return'Enter a scheme name';if(n(v.weeks)<1||n(v.amount)<=0)return'Weeks and amount must be above zero';
+  upsert('chits',{...v,id:v.id||uid(),end:v.end||(v.start?addDays(v.start,7*n(v.weeks)):'')})});
+ const ch=db.chits.find(x=>x.id===sel);
+ if(ch)return <ChitDetail ch={ch} back={()=>setSel(null)} edit={()=>edit(ch)}/>;
+ return <div><h2>Chit funds</h2><div className="row"><button className="btn" onClick={()=>edit()}>New scheme</button></div>
+ <div className="grid">{db.chits.map(c=>{const k=chitCalc(c,db.members,db.cpay);return <div className="card" key={c.id}><h3>{c.name}</h3><div className="mut">{c.weeks} weeks x {inr(c.amount)} | {c.start} to {c.end}</div>
+  <p>Members: <b>{k.ms.length}</b><br/>Expected: <b>{inr(k.exp)}</b><br/>Collected: <b className="g">{inr(k.paid)}</b><br/>Pending: <b className="o">{inr(k.pending)}</b><br/>Profit / loss so far: <b className={k.pl<0?'r':'g'}>{inr(k.pl)}</b></p>
+  <div className="row"><button className="btn sm" onClick={()=>setSel(c.id)}>Open</button><Acts onEdit={()=>edit(c)} onDel={()=>ask('Delete scheme '+c.name+' and all its payments?',()=>remove('chits',c.id))}/></div></div>})}</div>
+ {!db.chits.length&&<div className="card empty">No schemes yet. Create one such as Diwali Chit Fund or Weekly Chit.</div>}</div>}
+
+function ChitDetail({ch,back,edit}){const{db,upsert,remove,ask,form,msg}=useC();const[q,setQ]=useState('');const[mid,setMid]=useState(null);
+ const k=chitCalc(ch,db.members,db.cpay);const cust=id=>db.customers.find(c=>c.id===id)||{name:'(deleted)'};
+ const ms=k.ms.filter(m=>(cust(m.custId).name+' '+(cust(m.custId).phone||'')).toLowerCase().includes(q.toLowerCase()));
+ const addMember=()=>{const free=db.customers.filter(c=>!k.ms.some(m=>m.custId===c.id));if(!free.length)return msg('Add a customer first (or all are already in this scheme)');
+  form('Add customer to scheme',[{k:'custId',l:'Customer',opts:free.map(c=>({v:c.id,l:c.name+(c.phone?' ('+c.phone+')':'')}))}],{},v=>{if(!v.custId)return'Choose a customer';upsert('members',{id:uid(),chitId:ch.id,custId:v.custId})})};
+ const m=db.members.find(x=>x.id===mid);const ps=m?db.cpay.filter(p=>p.memberId===m.id).sort((a,b)=>n(a.week)-n(b.week)):[];
+ const sum=w=>ps.filter(p=>n(p.week)===w).reduce((s,p)=>s+n(p.amount),0);
+ const wks=[...Array(n(ch.weeks))].map((_,i)=>i+1);const done=m?wks.filter(w=>sum(w)>=n(ch.amount)).length:0;
+ const pay=(p,w)=>form(p?'Edit payment':'Payment for week '+w,[{k:'week',l:'Week number',t:'number'},{k:'amount',l:'Amount paid',t:'number'},{k:'date',l:'Payment date',t:'date'},{k:'note',l:'Notes'}],p||{week:w,amount:Math.max(0,n(ch.amount)-sum(w)),date:today()},v=>{
+  if(n(v.amount)<=0)return'Amount must be above zero';if(n(v.week)<1||n(v.week)>n(ch.weeks))return'Week must be between 1 and '+ch.weeks;
+  if(ps.some(x=>x.id!==v.id&&n(x.week)===n(v.week)&&n(x.amount)===n(v.amount)&&x.date===v.date))return'Duplicate payment already recorded';
+  upsert('cpay',{...v,id:v.id||uid(),memberId:m.id,week:n(v.week),amount:n(v.amount)})});
+ return <div><button className="btn alt" onClick={back}>Back</button><h2 style={{marginTop:12}}>{ch.name} <button className="btn sm alt" onClick={edit}>Edit scheme</button></h2>
+ <div className="grid"><Stat l="Expected collection" v={inr(k.exp)}/><Stat l="Actual collection" v={inr(k.paid)} cls="g"/><Stat l="Pending" v={inr(k.pending)} cls="o"/><Stat l="Profit / loss so far" v={inr(k.pl)} cls={k.pl<0?'r':'g'}/></div>
+ <div className="row"><input placeholder="Search member by name or phone" value={q} onChange={e=>setQ(e.target.value)}/><button className="btn" onClick={addMember}>Add member</button></div>
+ <div className="chips">{ms.map(x=><button key={x.id} className={mid===x.id?'on':''} onClick={()=>setMid(x.id)}>{cust(x.custId).name}</button>)}</div>
+ {!k.ms.length&&<div className="card empty">No members yet. Add customers to this scheme.</div>}
+ {m&&<div className="card"><div className="row"><h3 style={{margin:0}}>{cust(m.custId).name} {cust(m.custId).phone}</h3><Acts onEdit={()=>msg('Use Customers page to edit details')} onDel={()=>ask('Remove this member and their payments?',()=>{remove('members',m.id);setMid(null)})}/></div>
+  <p>Paid: <b className="g">{inr(ps.reduce((s,p)=>s+n(p.amount),0))}</b> | Pending: <b className="o">{inr(Math.max(0,n(ch.weeks)*n(ch.amount)-ps.reduce((s,p)=>s+n(p.amount),0)))}</b> | Completed weeks: <b>{done}</b> | Remaining: <b>{wks.length-done}</b></p>
+  <div className="weeks">{wks.map(w=>{const s=sum(w),st=s>=n(ch.amount)?'paid':s>0?'partial':'pending';return <button key={w} className={'wk '+st} onClick={()=>pay(null,w)}>Week {w}<b>{inr(s)}</b>{st==='paid'?'Paid':st==='partial'?'Partial':'Pending'}</button>})}</div>
+  <h3 style={{marginTop:16}}>Payment entries</h3><T cols={['Week','Date','Amount','Notes','']} rows={ps.map(p=>[p.week,p.date,inr(p.amount),p.note,<Acts onEdit={()=>pay(p)} onDel={()=>ask('Delete this payment?',()=>remove('cpay',p.id))}/>])}/></div>}</div>}
+
+const loanFields=db=>[{k:'custId',l:'Customer',opts:db.customers.map(c=>({v:c.id,l:c.name+(c.phone?' ('+c.phone+')':'')}))},{k:'loanId',l:'Loan ID'},{k:'date',l:'Loan start date',t:'date'},{k:'amount',l:'Loan amount',t:'number'},{k:'rate',l:'Monthly interest % (this customer)',t:'number'},{k:'months',l:'Duration (months)',t:'number'},{k:'freq',l:'Repayment frequency',opts:['Daily','Weekly','Monthly'].map(x=>({v:x,l:x}))},{k:'charges',l:'Additional charges (optional)',t:'number'},{k:'notes',l:'Notes',t:'textarea'}];
+function Finance(){const{db,upsert,remove,ask,form,msg}=useC();const[sel,setSel]=useState(null);const[q,setQ]=useState('');
+ const edit=l=>{if(!l&&!db.customers.length)return msg('Add a customer first');
+  form(l?'Edit loan':'New loan',loanFields(db),l||{loanId:'LN'+(db.loans.length+1001),date:today(),freq:'Monthly',charges:0},v=>{
+  if(!v.custId)return'Choose a customer';if(n(v.amount)<=0)return'Loan amount must be above zero';if(v.rate===''||v.rate==null||n(v.rate)<0)return'Enter this customers interest %';if(n(v.months)<=0)return'Enter duration in months';
+  if(db.loans.some(x=>x.id!==v.id&&x.loanId===v.loanId))return'Loan ID already used';upsert('loans',{...v,id:v.id||uid(),freq:v.freq||'Monthly'})})};
+ const l=db.loans.find(x=>x.id===sel);
+ if(l)return <LoanDetail l={l} back={()=>setSel(null)} edit={()=>edit(l)}/>;
+ const cn=id=>(db.customers.find(c=>c.id===id)||{name:'(deleted)'}).name;
+ const list=db.loans.filter(x=>(cn(x.custId)+x.loanId).toLowerCase().includes(q.toLowerCase()));
+ return <div><h2>Finance</h2><div className="row"><input placeholder="Search customer or loan ID" value={q} onChange={e=>setQ(e.target.value)}/><button className="btn" onClick={()=>edit()}>New loan</button></div>
+ <div className="card"><T cols={['Loan','Customer','Amount','Rate %/mo','Total repayment','Received','Outstanding','']} empty="No loans yet." rows={list.map(x=>{const k=loanCalc(x,db.lpay);return[<a href="#" onClick={e=>{e.preventDefault();setSel(x.id)}}><b>{x.loanId}</b></a>,cn(x.custId),inr(x.amount),x.rate,inr(k.total),<span className="g">{inr(k.rec)}</span>,<b className="o">{inr(k.out)}</b>,<Acts onEdit={()=>edit(x)} onDel={()=>ask('Delete loan '+x.loanId+' and its payments?',()=>remove('loans',x.id))}/>]})}/></div></div>}
+
+function LoanDetail({l,back,edit}){const{db,upsert,remove,ask,form}=useC();const k=loanCalc(l,db.lpay);const c=db.customers.find(x=>x.id===l.custId)||{name:'(deleted)'};
+ const ps=db.lpay.filter(p=>p.loanId===l.id).sort((a,b)=>a.date.localeCompare(b.date));
+ const pay=(p,type)=>form(p?'Edit repayment':type+' repayment',[{k:'type',l:'Type',opts:['Daily','Weekly','Monthly','Custom'].map(x=>({v:x,l:x}))},{k:'date',l:'Payment date',t:'date'},{k:'amount',l:'Payment amount',t:'number'},{k:'note',l:'Notes'}],p||{type,date:today(),amount:Math.round(k.inst*100)/100},v=>{
+  if(n(v.amount)<=0)return'Amount must be above zero';if(ps.some(x=>x.id!==v.id&&x.date===v.date&&n(x.amount)===n(v.amount)&&x.type===v.type))return'Duplicate payment already recorded';
+  upsert('lpay',{...v,id:v.id||uid(),loanId:l.id,amount:n(v.amount)})});
+ return <div><button className="btn alt" onClick={back}>Back</button><h2 style={{marginTop:12}}>{l.loanId}: {c.name} <button className="btn sm alt" onClick={edit}>Edit loan and interest</button></h2>
+ <p className="mut">Interest {l.rate}% per month, {l.months} months, {l.freq} repayment. Payments cover interest first, then principal.</p>
+ <div className="grid"><Stat l="Original loan" v={inr(k.P)}/><Stat l="Total interest" v={inr(k.ti)} cls="b"/><Stat l="Total repayment" v={inr(k.total)}/><Stat l="Cash received" v={inr(k.rec)} cls="g"/><Stat l="Remaining principal" v={inr(k.remP)} cls="o"/><Stat l="Remaining interest" v={inr(k.remI)} cls="o"/><Stat l="Outstanding balance" v={inr(k.out)} cls="r"/><Stat l={l.freq+' instalment'} v={inr(k.inst)}/></div>
+ <div className="row">{['Daily','Weekly','Monthly','Custom'].map(t=><button key={t} className="btn" onClick={()=>pay(null,t)}>{t} payment</button>)}</div>
+ <div className="card"><h3>Payment history</h3><T cols={['Date','Type','Amount','Notes','']} rows={ps.map(p=>[p.date,p.type,<b className="g">{inr(p.amount)}</b>,p.note,<Acts onEdit={()=>pay(p)} onDel={()=>ask('Delete this payment?',()=>remove('lpay',p.id))}/>])}/></div></div>}
+
+function Money(){const{db,upsert,remove,ask,form,setDb}=useC();const[f,setF]=useState('all');const[q,setQ]=useState('');const t=useMemo(()=>totals(db),[db]);
+ const fields=ty=>[{k:'cat',l:'Category',opts:db.cats.filter(c=>ty==='income'?!/Expense|Loan Given/.test(c):!/Collection|Income|Interest/.test(c)||AUTO.includes(c)).map(c=>({v:c,l:c}))},{k:'amount',l:'Amount',t:'number'},{k:'date',l:'Date',t:'date'},{k:'desc',l:'Description'},{k:'method',l:'Payment method',opts:['Cash','UPI','Bank transfer','Cheque'].map(x=>({v:x,l:x}))}];
+ const edit=(x,ty)=>{ty=x?x.type:ty;form((x?'Edit ':'Add ')+ty,fields(ty),x||{date:today(),method:'Cash'},v=>{if(!v.cat)return'Choose a category';if(n(v.amount)<=0)return'Amount must be above zero';
+  if(db.tx.some(o=>o.id!==v.id&&o.type===ty&&o.cat===v.cat&&n(o.amount)===n(v.amount)&&o.date===v.date&&o.desc===v.desc))return'Duplicate entry already recorded';upsert('tx',{...v,id:v.id||uid(),type:ty,amount:n(v.amount)})})};
+ const rows=t.ev.filter(e=>(f==='all'||e.kind===f)&&(e.cat+e.desc).toLowerCase().includes(q.toLowerCase()));
+ return <div><h2>Income and expenses</h2><div className="row"><button className="btn" onClick={()=>edit(null,'income')}>Add income</button><button className="btn del" onClick={()=>edit(null,'expense')}>Add expense</button>
+ <button className="btn alt" onClick={()=>form('New category',[{k:'name',l:'Category name'}],{},v=>{if(!(v.name||'').trim())return'Enter a name';if(db.cats.includes(v.name))return'Category exists';setDb(d=>({...d,cats:[...d.cats,v.name.trim()]}))})}>Add category</button></div>
+ <div className="row"><input placeholder="Search" value={q} onChange={e=>setQ(e.target.value)}/><select value={f} onChange={e=>setF(e.target.value)}><option value="all">All</option><option value="in">Income</option><option value="out">Expense</option></select></div>
+ <p className="mut">Chit and finance payments are recorded automatically and counted once. Manual entries in the Chit Fund Collection, Finance Collection and Loan Given categories are listed but not counted again.</p>
+ <div className="card"><T cols={['Date','Source','Category','Details','Method','Amount','']} rows={rows.map(e=>[e.date,e.src,e.cat,e.desc,e.method||'',<b className={e.kind==='in'?'g':'r'}>{e.kind==='in'?'+':'-'}{inr(e.amt)}</b>,e.src==='Manual'?<Acts onEdit={()=>edit(db.tx.find(x=>x.id===e.id))} onDel={()=>ask('Delete this entry?',()=>remove('tx',e.id))}/>:<span className="mut">Auto</span>])}/></div>
+ <div className="card" style={{marginTop:12}}><h3>Categories</h3><div className="chips">{db.cats.map(c=><span key={c} className="tag none" style={{background:'var(--royal)'}}>{c}{!EMPTY.cats.includes(c)&&<a href="#" style={{color:'#fff',marginLeft:6}} onClick={e=>{e.preventDefault();ask('Delete category '+c+'?',()=>setDb(d=>({...d,cats:d.cats.filter(x=>x!==c)})))}}>x</a>}</span>)}</div></div></div>}
+
+function Calc(){const[name,setName]=useState('Percentage');return <div><h2>Calculator</h2><div className="chips">{Object.keys(CALCS).map(k=><button key={k} className={k===name?'on':''} onClick={()=>setName(k)}>{k}</button>)}</div><CalcBox key={name} name={name}/></div>}
+const CALCS={'Percentage':{f:[['Value',1000],['Percent %',10]],r:a=>[['Percent amount',a[0]*a[1]/100],['Value plus percent',a[0]*(1+a[1]/100)],['Value minus percent',a[0]*(1-a[1]/100)]]},
+'Monthly Interest':{f:[['Principal',100000],['Monthly rate %',2],['Months',12]],r:a=>{const m=a[0]*a[1]/100;return[['Monthly interest',m],['Total interest',m*a[2]],['Total repayment',a[0]+m*a[2]]]}},
+'Simple Interest':{f:[['Principal',100000],['Yearly rate %',12],['Years',1]],r:a=>{const i=a[0]*a[1]*a[2]/100;return[['Interest',i],['Total',a[0]+i]]}},
+'Loan Repayment':{f:[['Principal',100000],['Monthly rate %',2],['Months',10],['Instalments',10]],r:a=>{const t=a[0]+a[0]*a[1]/100*a[2];return[['Total repayment',t],['Per instalment',a[3]?t/a[3]:0]]}},
+'Profit and Loss':{f:[['Cost',1000],['Revenue',1200]],r:a=>{const d=a[1]-a[0];return[[d>=0?'Profit':'Loss',Math.abs(d)],['Margin %',a[0]?d/a[0]*100:0]]}},
+'Collection':{f:[['Weekly amount',500],['Weeks',20],['Members',10]],r:a=>[['Per member',a[0]*a[1]],['Total expected',a[0]*a[1]*a[2]]]},
+'Balance':{f:[['Opening balance',0],['Received',0],['Paid out',0]],r:a=>[['Closing balance',a[0]+a[1]-a[2]]]}};
+function CalcBox({name}){const c=CALCS[name];const[v,setV]=useState(c.f.map(x=>String(x[1])));const a=v.map(n);
+ return <div className="card" style={{maxWidth:460}}>{c.f.map((f,i)=><label className="fl" key={i}>{f[0]}<input type="number" step="any" value={v[i]} onChange={e=>setV(v.map((x,j)=>j===i?e.target.value:x))}/></label>)}
+ {c.r(a).map(([l,x])=><div key={l} className="row" style={{justifyContent:'space-between',marginBottom:6}}><span>{l}</span><b className="b">{(+x).toLocaleString('en-IN',{maximumFractionDigits:2})}</b></div>)}</div>}
+
+function Reports(){const{db,showText}=useC();const[type,setType]=useState('collection');const[per,setPer]=useState('month');const[from,setFrom]=useState('');const[to,setTo]=useState('');const[cu,setCu]=useState('');
+ const cn=id=>(db.customers.find(c=>c.id===id)||{name:'(deleted)'}).name;const inR=d=>(!from||d>=from)&&(!to||d<=to);
+ const wk=d=>{const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);return x.toISOString().slice(0,10)};
+ const key=d=>per==='day'?d:per==='week'?wk(d):per==='month'?d.slice(0,7):d.slice(0,4);
+ const ev=events(db).filter(e=>inR(e.date)&&(!cu||e.cust===cu));
+ let cols=[],rows=[];
+ if(type==='collection'){cols=['Period','Chit collected','Finance collected','Total'];const m={};ev.filter(e=>e.kind==='in'&&e.src!=='Manual').forEach(e=>{const k=key(e.date);m[k]=m[k]||[0,0];m[k][e.src==='Chit'?0:1]+=e.amt});rows=Object.keys(m).sort().map(k=>[k,m[k][0],m[k][1],m[k][0]+m[k][1]])}
+ if(type==='customer'){cols=['Customer','Chit paid','Finance received','Loan outstanding'];rows=db.customers.filter(c=>!cu||c.id===cu).map(c=>[c.name,ev.filter(e=>e.cust===c.id&&e.src==='Chit'&&e.kind==='in').reduce((s,e)=>s+e.amt,0),ev.filter(e=>e.cust===c.id&&e.src==='Finance'&&e.kind==='in').reduce((s,e)=>s+e.amt,0),db.loans.filter(l=>l.custId===c.id).reduce((s,l)=>s+loanCalc(l,db.lpay).out,0)])}
+ if(type==='chit'){cols=['Scheme','Members','Expected','Collected','Pending','Profit/loss'];rows=db.chits.map(c=>{const k=chitCalc(c,db.members,db.cpay);return[c.name,k.ms.length,k.exp,k.paid,k.pending,k.pl]})}
+ if(type==='finance'||type==='outstanding'){cols=['Loan','Customer','Principal','Rate %','Interest','Total','Received','Outstanding'];rows=db.loans.filter(l=>(!cu||l.custId===cu)&&inR(l.date)).map(l=>{const k=loanCalc(l,db.lpay);return[l.loanId,cn(l.custId),k.P,l.rate,k.ti,k.total,k.rec,k.out]});if(type==='outstanding')rows=rows.filter(r=>r[7]>0)}
+ if(type==='pnl'){const t=totals({...db,tx:db.tx.filter(x=>inR(x.date)),loans:db.loans.filter(x=>inR(x.date))});cols=['Item','Amount'];rows=[['Interest and other income received',t.net+t.exp],['Expenses',t.exp],[t.net>=0?'Net profit':'Net loss',Math.abs(t.net)]]}
+ const R=[['collection','Collection'],['customer','Customer-wise'],['chit','Chit-wise'],['finance','Finance-wise'],['pnl','Profit and loss'],['outstanding','Outstanding']];
+ return <div><h2>Reports</h2><div className="chips">{R.map(([k,l])=><button key={k} className={type===k?'on':''} onClick={()=>setType(k)}>{l}</button>)}</div>
+ <div className="row">{type==='collection'&&<select value={per} onChange={e=>setPer(e.target.value)}><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select>}
+ <input type="date" value={from} onChange={e=>setFrom(e.target.value)}/><input type="date" value={to} onChange={e=>setTo(e.target.value)}/>
+ <select value={cu} onChange={e=>setCu(e.target.value)}><option value="">All customers</option>{db.customers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
+ <button className="btn" onClick={()=>showText('report.csv',csv([cols,...rows]))}>Export CSV</button></div>
+ <div className="card"><T cols={cols} empty="No data for these filters." rows={rows.map(r=>r.map(c=>typeof c==='number'&&cols.length>2?inr(c):c))}/></div>
+ <p className="mut noprint">For a PDF, open the artifact menu and choose Export, then PDF.</p></div>}
+
+function Backup(){const{db,setDb,ask,showText,msg}=useC();const[txt,setTxt]=useState('');
+ const imp=s=>{try{const d=JSON.parse(s);if(!d||!Array.isArray(d.customers)||!Array.isArray(d.loans))throw 0;ask('Replace all current data with this backup?',()=>{setDb({...EMPTY,...d});msg('Backup restored')})}catch(e){msg('That is not a valid backup')}};
+ return <div><h2>Backup</h2><div className="card" style={{maxWidth:560}}><p className="mut">All data is saved in this browser automatically. Keep a backup copy regularly.</p>
+ <div className="row"><button className="btn" onClick={()=>showText('kala-rani-backup.json',JSON.stringify(db,null,2))}>Export backup (JSON)</button>
+ <button className="btn del" onClick={()=>ask('Delete ALL data permanently?',()=>setDb(EMPTY))}>Clear all data</button></div>
+ <label className="fl">Import from file<input type="file" accept=".json" onChange={e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(r.result);r.readAsText(f);e.target.value=''}}/></label>
+ <label className="fl">Or paste backup text<textarea rows="4" value={txt} onChange={e=>setTxt(e.target.value)}/></label><button className="btn alt" onClick={()=>imp(txt)}>Import pasted backup</button></div></div>}
+
+const PAGES=[['dash','Dashboard',Dashboard],['chit','Chit funds',Chits],['fin','Finance',Finance],['money','Income and expense',Money],['cust','Customers',Customers],['rep','Reports',Reports],['calc','Calculator',Calc],['bk','Backup',Backup]];
+function App(){const[db,setDb]=useState(load);const[page,setPage]=useState('dash');const[modal,setModal]=useState(null);const[toast,setToast]=useState('');
+ useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}},[db]);
+ const msg=t=>{setToast(t);setTimeout(()=>setToast(''),2600)};
+ const upsert=(k,it)=>setDb(d=>({...d,[k]:d[k].some(x=>x.id===it.id)?d[k].map(x=>x.id===it.id?it:x):[...d[k],it]}));
+ const remove=(k,id)=>setDb(d=>{const x={...d,[k]:d[k].filter(i=>i.id!==id)};
+  if(k==='customers'){const ms=d.members.filter(m=>m.custId===id).map(m=>m.id),ls=d.loans.filter(l=>l.custId===id).map(l=>l.id);x.members=x.members.filter(m=>m.custId!==id);x.cpay=x.cpay.filter(p=>!ms.includes(p.memberId));x.loans=x.loans.filter(l=>l.custId!==id);x.lpay=x.lpay.filter(p=>!ls.includes(p.loanId))}
+  if(k==='chits'){const ms=d.members.filter(m=>m.chitId===id).map(m=>m.id);x.members=x.members.filter(m=>m.chitId!==id);x.cpay=x.cpay.filter(p=>!ms.includes(p.memberId))}
+  if(k==='members')x.cpay=x.cpay.filter(p=>p.memberId!==id);
+  if(k==='loans')x.lpay=x.lpay.filter(p=>p.loanId!==id);
+  return x});
+ const ctx={db,setDb,upsert,remove,msg,ask:(text,fn)=>setModal({type:'ask',text,fn}),form:(title,fields,init,onSave)=>setModal({type:'form',title,fields,init,onSave}),showText:(name,text)=>setModal({type:'text',name,text})};
+ const P=PAGES.find(p=>p[0]===page)[2];const close=()=>setModal(null);
+ return <C.Provider value={ctx}><div className="app"><div className="side"><h1>Kala Rani<br/>Chit Fund &amp; Finance<small>Management system</small></h1><div className="nav">{PAGES.map(([k,l])=><button key={k} className={page===k?'on':''} onClick={()=>setPage(k)}>{l}</button>)}</div></div>
+ <div className="main"><P/></div>
+ {modal&&modal.type==='form'&&<FormModal key={modal.title} {...modal} onClose={close}/>}
+ {modal&&modal.type==='ask'&&<Modal onClose={close}><h3>Please confirm</h3><p>{modal.text}</p><div className="row"><button className="btn del" onClick={()=>{modal.fn();close()}}>Yes, delete</button><button className="btn alt" onClick={close}>Cancel</button></div></Modal>}
+ {modal&&modal.type==='text'&&<Modal onClose={close}><h3>{modal.name}</h3><p className="mut">Copy this text and save it in a file, or use Download.</p><textarea rows="8" readOnly value={modal.text} onFocus={e=>e.target.select()}/><div className="row" style={{marginTop:10}}><button className="btn" onClick={()=>{try{navigator.clipboard.writeText(modal.text);msg('Copied')}catch(e){msg('Select the text and copy it')}}}>Copy</button><a className="btn alt" style={{padding:'8px 14px',borderRadius:9,textDecoration:'none'}} download={modal.name} href={'data:text/plain;charset=utf-8,'+encodeURIComponent(modal.text)}>Download</a><button className="btn alt" onClick={close}>Close</button></div></Modal>}
+ {toast&&<div className="toast">{toast}</div>}</div></C.Provider>}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script></body></html>
